@@ -45,12 +45,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, displayName: string) => {
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(cred.user, { displayName });
+    const normalizedEmail = email.trim();
+    const normalizedName = displayName.trim();
+
+    if (!normalizedEmail) {
+      throw new Error('Email is required.');
+    }
+    if (!normalizedName) {
+      throw new Error('Display name is required.');
+    }
+
+    const cred = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+    await updateProfile(cred.user, { displayName: normalizedName });
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    await signInWithEmailAndPassword(auth, email, password);
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      throw new Error('Email is required.');
+    }
+
+    await signInWithEmailAndPassword(auth, normalizedEmail, password);
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
