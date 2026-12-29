@@ -3,17 +3,29 @@
  * No API required — opens WhatsApp with a pre-filled message.
  */
 
+/**
+ * Normalize an Indian mobile number to the international digits-only format
+ * required by wa.me. Accepts ten-digit national numbers or +91-prefixed input.
+ */
 export function formatPhoneForWhatsApp(phone: string): string {
-  // Remove all non-digit characters
-  let cleaned = phone.replace(/\D/g, '');
-  // Add India country code if not present and starts with typical Indian numbers
-  if (cleaned.length === 10) {
-    cleaned = '91' + cleaned;
+  const cleaned = phone.replace(/\D/g, '');
+
+  if (/^[6-9]\d{9}$/.test(cleaned)) {
+    return `91${cleaned}`;
   }
-  return cleaned;
+
+  if (/^91[6-9]\d{9}$/.test(cleaned)) {
+    return cleaned;
+  }
+
+  throw new Error('Enter a valid 10-digit Indian mobile number, optionally prefixed with +91.');
 }
 
 export function shareOnWhatsApp(phone: string, message: string): void {
+  if (!message.trim()) {
+    throw new Error('WhatsApp message cannot be empty.');
+  }
+
   const formattedPhone = formatPhoneForWhatsApp(phone);
   const encodedMessage = encodeURIComponent(message);
   const url = `https://wa.me/${formattedPhone}?text=${encodedMessage}`;
